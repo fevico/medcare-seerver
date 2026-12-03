@@ -8,11 +8,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.KeyGenerator;
-import javax.crypto.SecretKey;
 import java.security.Key;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,14 +17,10 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private String secretKey;
-
-    public JwtService(){
-        secretKey = generateSecretKey();
-    }
+    // 256-bit base64 secret string (Node equivalent: process.env.JWT_SECRET)
+    private static final String SECRET_KEY = "NDAzZjQyNTk2ODUzNmY2Yzc5NzA2MTY3NmU2OTYyNmY3OTcyNmU3NDcwNzA3NDc5NmU3NQ==";
 
     public String extractUserName(String token) {
-        // extract the username from jwt token
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -40,7 +32,9 @@ public class JwtService {
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
-                .build().parseClaimsJws(token).getBody();
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 
     public boolean validateToken(String token, UserDetails userDetails) {
@@ -48,29 +42,21 @@ public class JwtService {
         return (userName.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
 
+    // Node equivalent: jwt.sign({ username }, secret, { expiresIn: '30m' })
     public String generateToken(String username) {
         Map<String, Object> claims = new HashMap<>();
 
-        return Jwts.builder().setClaims(claims)
+        return Jwts.builder()
+                .setClaims(claims)
                 .setSubject(username)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30))
-                .signWith(getKey(), SignatureAlgorithm.HS256).compact();
-    }
-
-    public String generateSecretKey(){
-        try{
-            KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA256");
-            SecretKey secretKey = keyGen.generateKey();
-            System.out.println("Secret key: " + secretKey.toString());
-            return Base64.getEncoder().encodeToString(secretKey.getEncoded());
-        }catch (NoSuchAlgorithmException e){
-            throw new RuntimeException("Error  generating secret key", e);
-        }
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30)) // 30 minutes
+                .signWith(getKey(), SignatureAlgorithm.HS256)
+                .compact();
     }
 
     private Key getKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
@@ -81,5 +67,4 @@ public class JwtService {
     private Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
-
 }

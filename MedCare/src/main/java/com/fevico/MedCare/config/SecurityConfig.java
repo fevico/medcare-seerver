@@ -20,15 +20,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Autowired
-    private com.fevico.SpringAuth.config.JwtFilter jwtFilter;
+    private JwtFilter jwtFilter;
 
     @Autowired
     private UserDetailsService userDetailsService;
 
     @Bean
     public AuthenticationProvider authenticationProvider(){
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService); // This will compile perfectly now!
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
         return provider;
     }
@@ -37,7 +36,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain (HttpSecurity http) throws Exception{
         http.csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request-> request
-                        .requestMatchers("/register", "/login", "blogs")
+                        .requestMatchers("/clients/create", "/clients/login")
                         .permitAll()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

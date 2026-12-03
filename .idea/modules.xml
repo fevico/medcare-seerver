@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/MedCare.iml" filepath="$PROJECT_DIR$/.idea/MedCare.iml" />
+      <module fileurl="file://$PROJECT_DIR$/MedCare/MedCare.iml" filepath="$PROJECT_DIR$/MedCare/MedCare.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/medcare-seerver.iml" filepath="$PROJECT_DIR$/.idea/medcare-seerver.iml" />
     </modules>
   </component>
 </project>
